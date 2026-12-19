@@ -25,6 +25,22 @@ This "lightweight" explorer loads most of the information directly from an under
 # Setup & Configuration
 Read through the [wiki](https://github.com/ethpandaops/dora/wiki) for setup & configuration instructions.
 
+## Check the endpoints for Ethereum mainnet
+
+Dora uses the Beacon REST API for `beaconapi.endpoints` and execution JSON-RPC for `executionapi.endpoints`. When choosing a hosted execution endpoint, you can compare Ethereum mainnet plans and request limits in [Chain.Love](https://eth.chain.love/toolbox/apis). Check Beacon API support separately.
+
+Before starting the explorer, set `BEACON_URL` and `EXECUTION_URL` to the corresponding base URLs from your configuration (see the [default settings](config/default.config.yml)). For endpoints that need no extra headers, run these read-only checks with Bash, curl and jq:
+
+```bash
+curl -fsS "${BEACON_URL%/}/eth/v1/config/spec" |
+  jq -se 'length == 1 and .[0].data.CONFIG_NAME == "mainnet" and .[0].data.DEPOSIT_CHAIN_ID == "1"'
+
+curl -fsS -H 'Content-Type: application/json' --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' "$EXECUTION_URL" |
+  jq -se 'length == 1 and .[0].result == "0x1"'
+```
+
+Both commands should print `true`. The beacon node reports the deposit chain ID in decimal and the execution node reports its chain ID in hexadecimal. If either check fails, verify the network and API type for that URL. These checks only confirm the reported network, so check sync status and historical data availability separately.
+
 ## Dependencies
 
 The explorer has no mandatory external dependencies. It can even run completely in memory only.\
